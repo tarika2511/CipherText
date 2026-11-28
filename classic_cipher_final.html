@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classic Cipher Lab</title>
+
+<style>
+:root {
+    --bg: #071B2C;
+    --card: #0D2638;
+    --secondary: #123449;
+    --accent: #14B8A6;
+    --mint: #2DD4BF;
+    --text: #E6F4F1;
+    --muted: #94B8C5;
+    --border: #1F5063;
+    --pink: #5EEAD4;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 30px 18px;
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.container { max-width: 1100px; margin: auto; }
+
+header { text-align: center; margin-bottom: 35px; }
+.logo { font-size: 45px; margin-bottom: 10px; }
+header h1 { font-size: 34px; margin: 0; color: var(--accent); }
+header p { color: var(--muted); margin-top: 10px; }
+
+.badge {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: var(--secondary);
+    color: var(--mint);
+    font-size: 12px;
+    margin-top: 15px;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 12px 34px rgba(0,0,0,0.28), 0 0 0 1px rgba(20,184,166,0.04);
+}
+
+h2 { font-size: 20px; margin-top: 0; }
+h3 { color: var(--accent); }
+
+label {
+    display: block;
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+
+select, input, textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--secondary);
+    color: var(--text);
+    outline: none;
+    font-size: 15px;
+    font-family: inherit;
+}
+
+select:focus, input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(20,184,166,0.14); }
+
+textarea { min-height: 140px; resize: vertical; line-height: 1.6; }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.field { margin-bottom: 20px; }
+
+.buttons { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+
+button {
+    padding: 13px 20px;
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+button:hover { transform: translateY(-2px); opacity: 0.95; box-shadow: 0 6px 18px rgba(20,184,166,0.16); }
+
+.primary { background: var(--accent); color: var(--bg); }
+.secondary-btn { background: var(--secondary); color: var(--text); border: 1px solid var(--border); }
+.mint-btn { background: var(--mint); color: var(--bg); }
+
+/* Encrypt / Decrypt toggle */
+.toggle {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+.toggle-btn {
+    flex: 1;
+    background: transparent;
+    color: var(--muted);
+    padding: 11px 10px;
+}
+.toggle-btn.active { background: var(--accent); color: var(--bg); }
+.toggle-btn.active.dec { background: var(--mint); color: var(--bg); }
+
+.output-box {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    padding: 15px;
+    border-radius: 12px;
+    min-height: 70px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.7;
+    color: var(--mint);
+    font-size: 18px;
+}
+
+.info { color: var(--muted); font-size: 14px; line-height: 1.8; margin-top: 10px; }
+
+.hidden { display: none !important; }
+
+.step {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    line-height: 1.8;
+}
+
+.formula {
+    color: var(--accent);
+    font-family: monospace;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.table-wrapper { overflow-x: auto; }
+
+.brute-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+
+.brute-table th, .brute-table td {
+    border: 1px solid var(--border);
+    padding: 12px;
+    text-align: left;
+    word-break: break-word;
+}
+
+.brute-table th { background: var(--secondary); color: var(--accent); }
+.brute-table tr:nth-child(even) { background: #102D40; }
+
+.rail-grid { display: grid; gap: 5px; margin: 15px 0; overflow-x: auto; }
+
+.rail-cell {
+    min-width: 30px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    background: #16485A;
+    border-radius: 6px;
+    color: var(--mint);
+    font-weight: bold;
+}
+
+/* Conversion flow panel */
+.flow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+.flow-item {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 8px;
+    min-width: 64px;
+    text-align: center;
+}
+.flow-from { color: var(--pink); font-size: 20px; font-weight: bold; }
+.flow-arrow { color: var(--muted); margin: 2px 0; }
+.flow-to { color: var(--mint); font-size: 20px; font-weight: bold; }
+.flow-note { font-size: 11px; color: var(--muted); margin-top: 6px; font-family: monospace; }
+.flow-summary { font-size: 18px; line-height: 1.8; word-break: break-word; }
+
+
+.error-text { color: #FF8D9B; font-size: 14px; }
+.cmp-note { margin-top: 12px; }
+
+
+/* Hero section */
+.hero { padding: 10px 0 35px; max-width: 760px; }
+.eyebrow { color: var(--mint); font-size: 12px; font-weight: 800; letter-spacing: 2px; }
+.hero h2 {
+    font-size: clamp(34px, 6vw, 56px);
+    line-height: 1.1;
+    margin: 14px 0;
+    text-shadow: 0 0 22px rgba(20,184,166,0.16);
+}
+.gradient {
+    background: linear-gradient(90deg, #14B8A6, #5EEAD4);
+    color: transparent;
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+.hero p { color: var(--muted); font-size: 16px; line-height: 1.7; margin: 0 0 22px; }
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 30px;
+    padding: 15px;
+}
+
+
+/* Dark navy + teal visual polish */
+header h1 { text-shadow: 0 0 22px rgba(20,184,166,0.16); }
+.card { transition: border-color 0.2s ease, transform 0.2s ease; }
+.card:hover { border-color: rgba(45,212,191,0.34); }
+.primary, .mint-btn, .toggle-btn.active {
+    box-shadow: 0 0 16px rgba(20,184,166,0.12);
+}
+.brute-table th { background: #123449; }
+.brute-table td { color: var(--text); }
+.output-box { border-color: rgba(45,212,191,0.22); }
+.badge { border: 1px solid rgba(45,212,191,0.18); }
+@media(max-width:700px) {
+    .grid { grid-template-columns: 1fr; }
+    header h1 { font-size: 27px; }
+    .card { padding: 18px; }
+    .buttons button { flex: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div class="logo">🔐</div>
+    <h1>Classic Cipher Lab</h1>
+    <p>Explore encryption, decryption and how classical ciphers work</p>
+    <div class="badge">OFFLINE • INTERACTIVE CRYPTOGRAPHY</div>
+</header>
+
+<section class="hero">
+    <div class="eyebrow">LEARN · EXPERIMENT · UNDERSTAND</div>
+    <h2>Explore the art of <span class="gradient">secret messages.</span></h2>
+    <p>An interactive learning toolkit for four classical ciphers. Encrypt messages, decrypt them, compare methods and explore every transformation step.</p>
+</section>
+
+
+<div class="card" id="lab">
+    <h2>⚙️ Cipher Settings</h2>
+
+    <div class="grid">
+        <div class="field">
+            <label for="cipher">Select Cipher</label>
+            <select id="cipher" onchange="updateFields()">
+                <option value="caesar">Caesar Cipher</option>
+                <option value="vigenere">Vigenère Cipher</option>
+                <option value="atbash">Atbash Cipher</option>
+                <option value="railfence">Rail Fence Cipher</option>
+                <option value="brute">Caesar Brute Force (crack without key)</option>
+            </select>
+        </div>
+
+        <div class="field" id="operationField">
+            <label>Operation</label>
+            <div class="toggle">
+                <button type="button" id="encBtn" class="toggle-btn active" onclick="setOperation('encrypt')">🔒 Encrypt</button>
+                <button type="button" id="decBtn" class="toggle-btn" onclick="setOperation('decrypt')">🔓 Decrypt</button>
+            </div>
+            <input type="hidden" id="operation" value="encrypt">
+        </div>
+    </div>
+
+    <div class="field hidden" id="keyField">
+        <label for="key" id="keyLabel">Key</label>
+        <input type="text" id="key" placeholder="Enter key">
+        <div class="info" id="keyInfo"></div>
+    </div>
+
+    <div class="info" id="cipherInfo"></div>
+</div>
+
+<div class="card">
+    <h2 id="inputTitle">📝 Input Text</h2>
+
+    <div class="field">
+        <label for="inputText" id="inputLabel">Enter your text</label>
+        <textarea id="inputText" placeholder="Enter a word or sentence..."></textarea>
+    </div>
+
+    <div class="buttons">
+        <button class="primary" id="processBtn" onclick="processCipher()">🔒 Encrypt Text</button>
+        <button class="secondary-btn" onclick="clearAll()">🗑 Clear</button>
+    </div>
+</div>
+
+<div class="card" id="outputCard">
+    <h2 id="outputTitle">📤 Encrypted Text (Ciphertext)</h2>
+    <div id="output" class="output-box">Your result will appear here.</div>
+
+    <div class="buttons">
+        <button class="mint-btn" onclick="copyOutput()">📋 Copy Output</button>
+        <button class="secondary-btn" onclick="swapIO()">🔁 Use Output as Input &amp; Switch Mode</button>
+    </div>
+</div>
+
+<div class="card hidden" id="flowCard">
+    <h2 id="flowTitle">🔄 Conversion Flow</h2>
+    <div class="info flow-summary" id="flowSummary"></div>
+    <div class="flow" id="flow"></div>
+</div>
+
+<div class="card hidden" id="processCard">
+    <h2>🧠 How the Process Works</h2>
+    <p class="info">
+        Follow the steps below to understand how the selected cipher
+        transforms your input into the output.
+    </p>
+    <div id="steps"></div>
+</div>
+
+<div class="card hidden" id="bruteCard">
+    <h2>🔍 Caesar Brute Force Results</h2>
+    <p class="info">
+        Brute force tests every possible shift. The correct plaintext
+        can be identified by comparing the results.
+    </p>
+    <div class="table-wrapper">
+        <table class="brute-table">
+            <thead>
+                <tr>
+                    <th>Shift Tested</th>
+                    <th>Possible Plaintext</th>
+                </tr>
+            </thead>
+            <tbody id="bruteResults"></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card" id="compareCard">
+    <h2>⚖️ Cipher Comparison</h2>
+    <p class="info" style="margin-top:0">Encrypt one message with all four methods and compare their outputs.</p>
+
+    <div class="field">
+        <label for="cmpText">Message to compare</label>
+        <textarea id="cmpText" placeholder="Enter a message...">MEET ME AT THE PARK</textarea>
+    </div>
+
+    <div class="grid">
+        <div class="field">
+            <label for="cmpShift">Caesar shift</label>
+            <input type="number" id="cmpShift" value="3" min="0" max="25">
+        </div>
+        <div class="field">
+            <label for="cmpKey">Vigenère keyword</label>
+            <input type="text" id="cmpKey" value="KEY">
+        </div>
+        <div class="field">
+            <label for="cmpRails">Rail Fence rails</label>
+            <input type="number" id="cmpRails" value="3" min="2">
+        </div>
+        <div class="field">
+            <label for="cmpAtbash">Atbash</label>
+            <input type="text" id="cmpAtbash" value="No key required" disabled>
+        </div>
+    </div>
+
+    <div class="buttons">
+        <button class="primary" onclick="compareAll()">Compare all ciphers</button>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="brute-table">
+            <thead>
+                <tr>
+                    <th>Algorithm</th>
+                    <th>Encrypted result</th>
+                    <th>Method</th>
+                </tr>
+            </thead>
+            <tbody id="compareRows">
+                <tr><td colspan="3" class="info">Comparison results will appear here.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <h2>📚 Understanding the Ciphers</h2>
+
+    <div class="step">
+        <h3>Caesar Cipher</h3>
+        Each letter is shifted forward or backward by a fixed number.
+        Encryption adds the shift; decryption reverses it.
+        <p class="formula">Encryption: E(x) = (x + k) mod 26</p>
+        <p class="formula">Decryption: D(x) = (x - k) mod 26</p>
+    </div>
+
+    <div class="step">
+        <h3>Vigenère Cipher</h3>
+        Uses a keyword to apply a different shift to each letter.
+        The keyword repeats until it matches the length of the message.
+        <p class="formula">Encryption: E(x) = (x + k) mod 26</p>
+        <p class="formula">Decryption: D(x) = (x - k) mod 26</p>
+    </div>
+
+    <div class="step">
+        <h3>Atbash Cipher</h3>
+        Reverses the alphabet. A maps to Z, B maps to Y,
+        C maps to X and so on. The same operation encrypts and decrypts.
+        <p class="formula">Mapping: x → 25 - x</p>
+    </div>
+
+    <div class="step">
+        <h3>Rail Fence Cipher</h3>
+        Rearranges letters by writing them in a zigzag pattern
+        across multiple rails. The ciphertext is read row by row.
+    </div>
+
+    <div class="step">
+        <h3>Caesar Brute Force</h3>
+        Tests all 26 possible shifts. Since there are only 26 letters
+        in the English alphabet, all possible keys can be tested.
+    </div>
+</div>
+
+
+</div>
+
+<script>
+const PLACEHOLDER = "Your result will appear here.";
+
+function mod(n, m) {
+    return ((n % m) + m) % m;
+}
+
+function letterValue(char) {
+    return char.toUpperCase().charCodeAt(0) - 65;
+}
+
+function isLetter(char) {
+    return /^[a-zA-Z]$/.test(char);
+}
+
+// ENCRYPT / DECRYPT MODE
+
+function setOperation(op) {
+    document.getElementById("operation").value = op;
+    applyLabels();
+}
+
+function applyLabels() {
+    const cipher = document.getElementById("cipher").value;
+    const op = document.getElementById("operation").value;
+    const dec = op === "decrypt";
+
+    const encBtn = document.getElementById("encBtn");
+    const decBtn = document.getElementById("decBtn");
+    encBtn.classList.toggle("active", !dec);
+    decBtn.classList.toggle("active", dec);
+    decBtn.classList.toggle("dec", dec);
+
+    const inputTitle = document.getElementById("inputTitle");
+    const inputLabel = document.getElementById("inputLabel");
+    const inputText = document.getElementById("inputText");
+    const processBtn = document.getElementById("processBtn");
+    const outputTitle = document.getElementById("outputTitle");
+
+    if (cipher === "brute") {
+        inputTitle.textContent = "📝 Ciphertext to Crack";
+        inputLabel.textContent = "Enter the encrypted text (Caesar cipher, shift unknown)";
+        inputText.placeholder = "Enter the encrypted text...";
+        processBtn.textContent = "🔍 Crack Text";
+        return;
+    }
+
+    if (dec) {
+        inputTitle.textContent = "📝 Input: Encrypted Text (Ciphertext)";
+        inputLabel.textContent = "Enter the encrypted text you want to decrypt";
+        inputText.placeholder = "Enter the encrypted text...";
+        processBtn.textContent = "🔓 Decrypt Text";
+        outputTitle.textContent = "📤 Decrypted Text (Plaintext)";
+    } else {
+        inputTitle.textContent = "📝 Input: Normal Text (Plaintext)";
+        inputLabel.textContent = "Enter the text you want to encrypt";
+        inputText.placeholder = "Enter a word or sentence...";
+        processBtn.textContent = "🔒 Encrypt Text";
+        outputTitle.textContent = "📤 Encrypted Text (Ciphertext)";
+    }
+}
+
+function swapIO() {
+    const output = document.getElementById("output");
+    const text = output.textContent;
+
+    if (!text || text === PLACEHOLDER) {
+        alert("There is no output to use yet.");
+        return;
+    }
+
+    const op = document.getElementById("operation").value;
+    document.getElementById("inputText").value = text;
+    setOperation(op === "encrypt" ? "decrypt" : "encrypt");
+
+    output.textContent = PLACEHOLDER;
+    document.getElementById("flowCard").classList.add("hidden");
+    document.getElementById("processCard").classList.add("hidden");
+    document.getElementById("inputText").scrollIntoView({behavior: "smooth", block: "center"});
+}
+
+function updateFields() {
+    const cipher = document.getElementById("cipher").value;
+    const keyField = document.getElementById("keyField");
+    const operationField = document.getElementById("operationField");
+    const keyInput = document.getElementById("key");
+    const keyLabel = document.getElementById("keyLabel");
+    const keyInfo = document.getElementById("keyInfo");
+    const cipherInfo = document.getElementById("cipherInfo");
+
+    document.getElementById("bruteCard").classList.add("hidden");
+    document.getElementById("processCard").classList.add("hidden");
+    document.getElementById("flowCard").classList.add("hidden");
+    document.getElementById("outputCard").classList.remove("hidden");
+
+    operationField.classList.remove("hidden");
+    keyField.classList.add("hidden");
+    keyInput.value = "";
+
+    if (cipher === "caesar") {
+        keyField.classList.remove("hidden");
+        keyLabel.textContent = "Shift Key";
+        keyInput.type = "number";
+        keyInput.min = "0";
+        keyInput.max = "25";
+        keyInput.placeholder = "Enter shift number (0-25)";
+        keyInfo.textContent = "Enter a number from 0 to 25. Use the same key to decrypt.";
+        cipherInfo.textContent = "Every letter moves by a fixed number of positions.";
+    }
+
+    else if (cipher === "vigenere") {
+        keyField.classList.remove("hidden");
+        keyLabel.textContent = "Keyword";
+        keyInput.type = "text";
+        keyInput.removeAttribute("min");
+        keyInput.removeAttribute("max");
+        keyInput.placeholder = "Enter an alphabetic keyword";
+        keyInfo.textContent = "Use English alphabetic letters only. Use the same keyword to decrypt.";
+        cipherInfo.textContent = "The keyword controls the shift of each letter.";
+    }
+
+    else if (cipher === "railfence") {
+        keyField.classList.remove("hidden");
+        keyLabel.textContent = "Number of Rails";
+        keyInput.type = "number";
+        keyInput.min = "2";
+        keyInput.placeholder = "Enter number of rails";
+        keyInfo.textContent = "Use at least 2 rails. Use the same number to decrypt.";
+        cipherInfo.textContent = "Letters are arranged in a zigzag.";
+    }
+
+    else if (cipher === "atbash") {
+        cipherInfo.textContent = "Atbash reverses the alphabet. It needs no key, and encrypting twice restores the text.";
+    }
+
+    else if (cipher === "brute") {
+        operationField.classList.add("hidden");
+        cipherInfo.textContent = "Decrypts a Caesar cipher when you don't know the key by testing all 26 shifts.";
+    }
+
+    applyLabels();
+}
+
+// CAESAR CIPHER
+
+function caesar(text, shift) {
+    return text.replace(/[a-zA-Z]/g, char => {
+        const base = char === char.toUpperCase() ? 65 : 97;
+        return String.fromCharCode(
+            mod(char.charCodeAt(0) - base + shift, 26) + base
+        );
+    });
+}
+
+function caesarTrace(text, shift, decrypt) {
+    let result = "";
+    let steps = [];
+    let direction = decrypt ? -shift : shift;
+
+    for (const char of text) {
+        if (!isLetter(char)) {
+            result += char;
+            continue;
+        }
+
+        const oldValue = letterValue(char);
+        const newValue = mod(oldValue + direction, 26);
+        const newChar = String.fromCharCode(
+            (char === char.toUpperCase() ? 65 : 97) + newValue
+        );
+
+        result += newChar;
+
+        steps.push({ char, oldValue, newValue, newChar, direction });
+    }
+
+    return {result, steps};
+}
+
+// VIGENERE CIPHER
+
+function vigenereTrace(text, key, decrypt) {
+    const cleanKey = key.toUpperCase();
+    let keyIndex = 0;
+    let result = "";
+    let steps = [];
+
+    for (const char of text) {
+        if (!isLetter(char)) {
+            result += char;
+            continue;
+        }
+
+        const keyChar = cleanKey[keyIndex % cleanKey.length];
+        const keyShift = letterValue(keyChar);
+        const oldValue = letterValue(char);
+
+        const direction = decrypt ? -keyShift : keyShift;
+        const newValue = mod(oldValue + direction, 26);
+
+        const newChar = String.fromCharCode(
+            (char === char.toUpperCase() ? 65 : 97) + newValue
+        );
+
+        steps.push({ char, keyChar, keyShift, oldValue, newValue, newChar, direction });
+
+        result += newChar;
+        keyIndex++;
+    }
+
+    return {result, steps};
+}
+
+// ATBASH CIPHER
+
+function atbashTrace(text) {
+    let result = "";
+    let steps = [];
+
+    for (const char of text) {
+        if (!isLetter(char)) {
+            result += char;
+            continue;
+        }
+
+        const oldValue = letterValue(char);
+        const newValue = 25 - oldValue;
+
+        const newChar = String.fromCharCode(
+            (char === char.toUpperCase() ? 65 : 97) + newValue
+        );
+
+        result += newChar;
+
+        steps.push({ char, oldValue, newValue, newChar });
+    }
+
+    return {result, steps};
+}
+
+// RAIL FENCE
+
+function railPattern(length, rails) {
+    let pattern = [];
+    let row = 0;
+    let direction = 1;
+
+    for (let i = 0; i < length; i++) {
+        pattern.push(row);
+
+        if (row === 0) direction = 1;
+        else if (row === rails - 1) direction = -1;
+
+        row += direction;
+    }
+
+    return pattern;
+}
+
+function railFenceEncryptTrace(text, rails) {
+    if (rails >= text.length || rails <= 1) {
+        return {
+            result: text,
+            grid: [[...text]],
+            explanation: "The rail count is not enough to rearrange this text."
+        };
+    }
+
+    const pattern = railPattern(text.length, rails);
+    const grid = Array.from({length: rails}, () =>
+        Array(text.length).fill("")
+    );
+
+    for (let i = 0; i < text.length; i++) {
+        grid[pattern[i]][i] = text[i];
+    }
+
+    const ciphertext = grid.map(row => row.join("")).join("");
+
+    return {
+        result: ciphertext,
+        grid,
+        pattern,
+        explanation: "Characters are placed in zigzag rows and then read row by row."
+    };
+}
+
+function railFenceDecryptTrace(text, rails) {
+    if (rails >= text.length || rails <= 1) {
+        return {
+            result: text,
+            grid: [[...text]],
+            explanation: "The rail count is not enough to rearrange this text."
+        };
+    }
+
+    const pattern = railPattern(text.length, rails);
+    const grid = Array.from({length: rails}, () =>
+        Array(text.length).fill("")
+    );
+
+    // Mark zigzag positions
+    for (let i = 0; i < text.length; i++) {
+        grid[pattern[i]][i] = "*";
+    }
+
+    // Fill the marked positions row by row using ciphertext
+    let index = 0;
+
+    for (let r = 0; r < rails; r++) {
+        for (let c = 0; c < text.length; c++) {
+            if (grid[r][c] === "*") {
+                grid[r][c] = text[index++];
+            }
+        }
+    }
+
+    // Read zigzag positions to recover plaintext
+    let result = "";
+
+    for (let i = 0; i < text.length; i++) {
+        result += grid[pattern[i]][i];
+    }
+
+    return {
+        result,
+        grid,
+        pattern,
+        explanation: "The zigzag pattern is reconstructed, then characters are read along the zigzag."
+    };
+}
+
+// DISPLAY HELPERS
+
+function addStep(title, content) {
+    const steps = document.getElementById("steps");
+
+    const div = document.createElement("div");
+    div.className = "step";
+
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+
+    const body = document.createElement("div");
+    body.innerHTML = content;
+
+    div.appendChild(heading);
+    div.appendChild(body);
+    steps.appendChild(div);
+}
+
+function safe(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[char]));
+}
+
+function showLetterSteps(data, cipher, decrypt) {
+    if (cipher === "caesar") {
+        addStep(
+            "Step 1: Understand the key",
+            `The shift key is <b>${data.steps.length ? Math.abs(data.steps[0].direction) : 0}</b>.
+            ${decrypt
+                ? "Decryption shifts the letters backwards."
+                : "Encryption shifts the letters forwards."}`
+        );
+
+        addStep(
+            "Step 2: Convert letters into alphabet positions",
+            `A = 0, B = 1, C = 2 ... Z = 25.
+            Each input letter is converted to its numerical position.`
+        );
+
+        addStep(
+            "Step 3: Apply the mathematical formula",
+            decrypt
+                ? `<div class="formula">D(x) = (x - k) mod 26</div>`
+                : `<div class="formula">E(x) = (x + k) mod 26</div>`
+        );
+
+        addStep(
+            "Step 4: Letter-by-letter transformation",
+            `<div class="table-wrapper">
+            <table class="brute-table">
+            <thead><tr><th>Input</th><th>Position</th><th>Calculation</th><th>Output</th></tr></thead>
+            <tbody>
+            ${data.steps.map(s => `
+                <tr>
+                    <td>${safe(s.char)}</td>
+                    <td>${s.oldValue}</td>
+                    <td>${s.oldValue} ${s.direction >= 0 ? "+" : "-"} ${Math.abs(s.direction)} mod 26</td>
+                    <td style="color:var(--mint)">${safe(s.newChar)}</td>
+                </tr>
+            `).join("")}
+            </tbody></table></div>`
+        );
+
+        addStep(
+            "Step 5: Final result",
+            `The transformed letters are combined with the original spaces and punctuation to form the output.`
+        );
+    }
+
+    else if (cipher === "vigenere") {
+        addStep(
+            "Step 1: Repeat the keyword",
+            `The keyword is repeated across the message letters.
+            Non-letter characters are kept and do not consume a keyword letter.`
+        );
+
+        addStep(
+            "Step 2: Convert letters into numbers",
+            `A = 0, B = 1, C = 2 ... Z = 25.
+            Both message letters and keyword letters are converted.`
+        );
+
+        addStep(
+            "Step 3: Apply the formula",
+            decrypt
+                ? `<div class="formula">D(x) = (x - k) mod 26</div>`
+                : `<div class="formula">E(x) = (x + k) mod 26</div>`
+        );
+
+        addStep(
+            "Step 4: Calculate each letter",
+            `<div class="table-wrapper">
+            <table class="brute-table">
+            <thead><tr><th>Input</th><th>Key Letter</th><th>Key Value</th><th>Calculation</th><th>Output</th></tr></thead>
+            <tbody>
+            ${data.steps.map(s => `
+                <tr>
+                    <td>${safe(s.char)}</td>
+                    <td>${safe(s.keyChar)}</td>
+                    <td>${s.keyShift}</td>
+                    <td>${s.oldValue} ${decrypt ? "-" : "+"} ${s.keyShift} mod 26</td>
+                    <td style="color:var(--mint)">${safe(s.newChar)}</td>
+                </tr>
+            `).join("")}
+            </tbody></table></div>`
+        );
+
+        addStep(
+            "Step 5: Combine the transformed letters",
+            `The transformed letters are joined together while spaces and punctuation remain unchanged.`
+        );
+    }
+
+    else if (cipher === "atbash") {
+        addStep(
+            "Step 1: Reverse the alphabet",
+            `A maps to Z, B maps to Y, C maps to X,
+            D maps to W and so on.`
+        );
+
+        addStep(
+            "Step 2: Apply the mapping formula",
+            `<div class="formula">New position = 25 - Old position</div>`
+        );
+
+        addStep(
+            "Step 3: Transform each letter",
+            `<div class="table-wrapper">
+            <table class="brute-table">
+            <thead><tr><th>Input</th><th>Position</th><th>Calculation</th><th>Output</th></tr></thead>
+            <tbody>
+            ${data.steps.map(s => `
+                <tr>
+                    <td>${safe(s.char)}</td>
+                    <td>${s.oldValue}</td>
+                    <td>25 - ${s.oldValue}</td>
+                    <td style="color:var(--mint)">${safe(s.newChar)}</td>
+                </tr>
+            `).join("")}
+            </tbody></table></div>`
+        );
+
+        addStep(
+            "Step 4: Decryption",
+            `Atbash uses the same mapping in both directions.
+            Applying it again restores the original text.`
+        );
+    }
+
+    else if (cipher === "railfence") {
+        addStep(
+            "Step 1: Arrange the letters",
+            `The text is arranged in a zigzag pattern using the selected number of rails.`
+        );
+
+        addStep(
+            "Step 2: Visualise the rails",
+            renderRailGrid(data.grid)
+        );
+
+        addStep(
+            "Step 3: Read the result",
+            decrypt
+                ? `During decryption, the ciphertext is placed row by row into the marked zigzag pattern. The letters are then read along the zigzag to recover the original message.`
+                : `During encryption, letters are read row by row to create the ciphertext.`
+        );
+    }
+}
+
+function renderRailGrid(grid) {
+    if (!grid || !grid.length) return "";
+
+    return `<div class="rail-grid" style="grid-template-columns:repeat(${grid[0].length},minmax(30px,1fr))">
+    ${grid.map(row => row.map(cell => `
+        <div class="rail-cell">${cell ? safe(cell) : "&nbsp;"}</div>
+    `).join("")).join("")}
+    </div>`;
+}
+
+// CONVERSION FLOW PANEL
+
+function showFlow(cipher, data, text, result, decrypt) {
+    const card = document.getElementById("flowCard");
+    const box = document.getElementById("flow");
+    box.innerHTML = "";
+    let pairs = [];
+
+    if (cipher === "caesar" || cipher === "vigenere" || cipher === "atbash") {
+        pairs = data.steps.map(s => {
+            let note;
+            if (cipher === "atbash") {
+                note = `25 - ${s.oldValue} → ${s.newValue}`;
+            } else if (cipher === "caesar") {
+                note = `${s.oldValue} ${s.direction >= 0 ? "+" : "-"} ${Math.abs(s.direction)} → ${s.newValue}`;
+            } else {
+                note = `${s.oldValue} ${decrypt ? "-" : "+"} ${s.keyShift} (${s.keyChar}) → ${s.newValue}`;
+            }
+            return { from: s.char, to: s.newChar, note };
+        });
+    }
+
+    else if (cipher === "railfence" && data.pattern) {
+        const n = text.length;
+        const pattern = data.pattern;
+        const order = [...Array(n).keys()].sort(
+            (a, b) => pattern[a] - pattern[b] || a - b
+        );
+        // order[j] = plaintext index that lands at ciphertext position j
+
+        if (!decrypt) {
+            const inv = [];
+            order.forEach((p, j) => inv[p] = j);
+            for (let i = 0; i < n; i++) {
+                pairs.push({
+                    from: `${text[i]} #${i + 1}`,
+                    to: `${text[i]} #${inv[i] + 1}`,
+                    note: `rail ${pattern[i] + 1}`
+                });
+            }
+        } else {
+            for (let j = 0; j < n; j++) {
+                pairs.push({
+                    from: `${text[j]} #${j + 1}`,
+                    to: `${text[j]} #${order[j] + 1}`,
+                    note: `rail ${pattern[order[j]] + 1}`
+                });
+            }
+        }
+    }
+
+    if (!pairs.length) {
+        card.classList.add("hidden");
+        return;
+    }
+
+    document.getElementById("flowTitle").textContent = decrypt
+        ? "🔄 Ciphertext → Plaintext (Decryption)"
+        : "🔄 Plaintext → Ciphertext (Encryption)";
+
+    document.getElementById("flowSummary").innerHTML =
+        `<span style="color:var(--pink)">${safe(text)}</span> ➜ ` +
+        `<span style="color:var(--mint)">${safe(result)}</span>`;
+
+    box.innerHTML = pairs.map(p => `
+        <div class="flow-item">
+            <div class="flow-from">${safe(p.from)}</div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-to">${safe(p.to)}</div>
+            <div class="flow-note">${safe(p.note)}</div>
+        </div>
+    `).join("");
+
+    card.classList.remove("hidden");
+}
+
+// MAIN PROCESS
+
+function processCipher() {
+    const cipherType = document.getElementById("cipher").value;
+    const operation = document.getElementById("operation").value;
+    const text = document.getElementById("inputText").value;
+    const key = document.getElementById("key").value.trim();
+
+    if (!text.trim()) {
+        alert("Please enter text first.");
+        return;
+    }
+
+    const output = document.getElementById("output");
+    const steps = document.getElementById("steps");
+    const processCard = document.getElementById("processCard");
+    const bruteCard = document.getElementById("bruteCard");
+    const outputCard = document.getElementById("outputCard");
+
+    steps.innerHTML = "";
+    bruteCard.classList.add("hidden");
+    document.getElementById("flowCard").classList.add("hidden");
+    processCard.classList.remove("hidden");
+    outputCard.classList.remove("hidden");
+
+    let result = "";
+    let data = {};
+
+    if (cipherType === "caesar") {
+        if (key === "" || !Number.isInteger(Number(key)) ||
+            Number(key) < 0 || Number(key) > 25) {
+            alert("Enter an integer shift between 0 and 25.");
+            return;
+        }
+
+        data = caesarTrace(text, Number(key), operation === "decrypt");
+        result = data.result;
+    }
+
+    else if (cipherType === "vigenere") {
+        if (!key || !/^[a-zA-Z]+$/.test(key)) {
+            alert("Enter an alphabetic keyword.");
+            return;
+        }
+
+        data = vigenereTrace(text, key, operation === "decrypt");
+        result = data.result;
+    }
+
+    else if (cipherType === "atbash") {
+        data = atbashTrace(text);
+        result = data.result;
+    }
+
+    else if (cipherType === "railfence") {
+        const rails = Number(key);
+
+        if (!key || !Number.isInteger(rails) || rails < 2) {
+            alert("Enter a rail count of at least 2.");
+            return;
+        }
+
+        data = operation === "encrypt"
+            ? railFenceEncryptTrace(text, rails)
+            : railFenceDecryptTrace(text, rails);
+
+        result = data.result;
+    }
+
+    else if (cipherType === "brute") {
+        showBruteForce(text);
+        return;
+    }
+
+    output.textContent = result;
+    showLetterSteps(data, cipherType, operation === "decrypt");
+    showFlow(cipherType, data, text, result, operation === "decrypt");
+
+    processCard.classList.remove("hidden");
+    document.getElementById("flowCard").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+// BRUTE FORCE (decrypt without a key)
+
+function showBruteForce(text) {
+    const tbody = document.getElementById("bruteResults");
+    tbody.innerHTML = "";
+
+    for (let shift = 0; shift < 26; shift++) {
+        const result = caesar(text, -shift);
+
+        const row = document.createElement("tr");
+        const shiftCell = document.createElement("td");
+        const textCell = document.createElement("td");
+
+        shiftCell.textContent = shift;
+        textCell.textContent = result;
+
+        row.appendChild(shiftCell);
+        row.appendChild(textCell);
+        tbody.appendChild(row);
+    }
+
+    document.getElementById("outputCard").classList.add("hidden");
+    document.getElementById("processCard").classList.add("hidden");
+    document.getElementById("flowCard").classList.add("hidden");
+    document.getElementById("bruteCard").classList.remove("hidden");
+
+    document.getElementById("bruteCard").scrollIntoView({
+        behavior:"smooth",
+        block:"start"
+    });
+}
+
+// COPY OUTPUT
+
+function copyOutput() {
+    const output = document.getElementById("output");
+
+    if (!output.textContent || output.textContent === PLACEHOLDER) {
+        alert("There is no output to copy.");
+        return;
+    }
+
+    navigator.clipboard.writeText(output.textContent)
+        .then(() => alert("Output copied successfully!"))
+        .catch(() => alert("Copying was blocked. Please copy manually."));
+}
+
+// CLEAR
+
+function clearAll() {
+    document.getElementById("inputText").value = "";
+    document.getElementById("key").value = "";
+
+    document.getElementById("output").textContent = PLACEHOLDER;
+    document.getElementById("steps").innerHTML = "";
+    document.getElementById("bruteResults").innerHTML = "";
+    document.getElementById("flow").innerHTML = "";
+
+    document.getElementById("flowCard").classList.add("hidden");
+    document.getElementById("processCard").classList.add("hidden");
+    document.getElementById("bruteCard").classList.add("hidden");
+    document.getElementById("outputCard").classList.remove("hidden");
+}
+
+// CIPHER COMPARISON
+
+function compareAll() {
+    const text = document.getElementById("cmpText").value;
+    const shiftRaw = document.getElementById("cmpShift").value.trim();
+    const key = document.getElementById("cmpKey").value.trim();
+    const railsRaw = document.getElementById("cmpRails").value.trim();
+    const body = document.getElementById("compareRows");
+
+    const fail = msg => {
+        body.innerHTML = `<tr><td colspan="3" class="error-text">${safe(msg)}</td></tr>`;
+    };
+
+    if (!text.trim()) return fail("Enter a message to compare.");
+    if (shiftRaw === "" || !Number.isInteger(Number(shiftRaw))) return fail("Enter a whole number for the Caesar shift.");
+    if (!key || !/^[a-zA-Z]+$/.test(key)) return fail("Enter an alphabetic keyword for Vigenère.");
+    const rails = Number(railsRaw);
+    if (railsRaw === "" || !Number.isInteger(rails) || rails < 2) return fail("Rail Fence needs a whole number of at least 2 rails.");
+
+    const rows = [
+        ["Caesar", caesarTrace(text, Number(shiftRaw), false).result, `Shift ${Number(shiftRaw)}`],
+        ["Vigenère", vigenereTrace(text, key, false).result, `Keyword ${key.toUpperCase()}`],
+        ["Atbash", atbashTrace(text).result, "Reverse alphabet"],
+        ["Rail Fence", railFenceEncryptTrace(text, rails).result, `${rails} rails`]
+    ];
+
+    body.innerHTML = rows.map(r => `
+        <tr>
+            <th>${safe(r[0])}</th>
+            <td style="font-family:monospace;color:var(--mint)">${safe(r[1])}</td>
+            <td style="font-family:monospace">${safe(r[2])}</td>
+        </tr>
+    `).join("");
+}
+
+updateFields();
+compareAll();
+</script>
+
+</body>
+</html>
